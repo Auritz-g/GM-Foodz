@@ -16,7 +16,7 @@ Este archivo define las reglas tecnológicas y de implementación del proyecto. 
 
 ## 2. Persistencia de estado — «nunca se pierde nada al cerrar la app»
 
-- **Estado del servidor (stock, listas, recetas, menú):** Gestionado con **TanStack Query** sobre Supabase. Caché local + sincronización al abrir la app. Las escrituras se hacen con actualizaciones optimistas: se muestra el cambio inmediatamente y se confirma contra Supabase en segundo plano.
+- **Estado del servidor (almacén, listas, recetas, menú):** Gestionado con **TanStack Query** sobre Supabase. Caché local + sincronización al abrir la app. Las escrituras se hacen con actualizaciones optimistas: se muestra el cambio inmediatamente y se confirma contra Supabase en segundo plano.
 - **Estado del dispositivo (perfil activo, tema, preferencias):** Guardado en **localStorage / sessionStorage** (según el caso). Al iniciar la app se restaura automáticamente.
 - **Datos offline:** La PWA permite que los datos consultados recientemente (especialmente la lista de la compra) estén disponibles sin conexión. Al recuperar la conexión, se sincronizan los cambios pendientes.
 - **CIERRE SEGURO:** Si el usuario cierra la app (pestaña del navegador o app instalada), los cambios realizados se conservan porque:
@@ -34,10 +34,10 @@ Este archivo define las reglas tecnológicas y de implementación del proyecto. 
 | **Estilos** | **CSS local** (sin Tailwind) | Aprendizaje y control total del estilo. CSS plano, sin preprocesadores ni frameworks de CSS. |
 | **Componentes** | shadcn/ui | Carousel (perfiles), Drawers, etc. |
 | **Rutas** | React Router o TanStack Router | Navegación interna sin recarga |
-| **Base de datos** | Supabase (Postgres) | Modelo relacional: ingredientes, recetas, stock, listas, menú |
+| **Base de datos** | Supabase (Postgres) | Modelo relacional: ingredientes, recetas, almacén, listas, menú |
 | **Realtime** | Supabase Realtime | Sincronización de la lista de la compra entre dispositivos del mismo perfil |
 | **Archivos** | Supabase Storage | Fotos de tickets y recetas |
-| **Lógica en BD** | Funciones SQL / RPC | Operaciones atómicas (ej. «completar receta → descontar stock») |
+| **Lógica en BD** | Funciones SQL / RPC | Operaciones atómicas (ej. «completar receta → descontar unidades del almacén») |
 | **Gestión de datos** | TanStack Query | Caché, recarga, actualizaciones optimistas sobre Supabase |
 | **Formularios** | React Hook Form + Zod | Validación de formularios de recetas, ingredientes, unidades |
 | **Tipos** | Supabase gen. types | Tipos TypeScript generados desde el esquema de BD |
@@ -49,7 +49,7 @@ Este archivo define las reglas tecnológicas y de implementación del proyecto. 
 
 ## 4. Privacidad y perfiles (modelo Netflix)
 
-- **Stock, lista de la compra, menú semanal e historial de compras** → privado por perfil (filtrado por `perfil_id`).
+- **Almacén, lista de la compra, menú semanal e historial de compras** → privado por perfil (filtrado por `perfil_id`).
 - **Recetas GM y catálogo de ingredientes** → compartidos (sin `perfil_id`).
 - **Avisos de «receta nueva»** → compartidos, pero el estado «visto» se guarda por perfil.
 - **Seguridad entre perfiles:** solo separación de interfaz. PIN opcional en el futuro.
@@ -74,7 +74,7 @@ Seguir estrictamente el flujo SDD definido en [`agente/rules/flow.md`](../flow.m
 
 ## 6. Ramas por funcionalidad
 
-- Cada funcionalidad en su rama: `menu`, `stock`, `lista-de-compra`, `recetas`.
+- Cada funcionalidad en su rama: `menu`, `almacén`, `lista-de-compra`, `recetas`.
 - Verificar la rama activa antes de implementar. No implementar en rama incorrecta.
 - Si la rama prevista no existe o no se puede cambiar, informar al usuario y detenerse.
 - Detalles completos en [`agente/rules/branch.md`](../branch.md).
